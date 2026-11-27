@@ -1,5 +1,5 @@
 0.0.3
-git_tag: 待打
+git_tag: v0.0.3 (a8da5dc)
 built: 2026-11-26（含批次15/18 增量）
 features: 关联凭证回单兜底（凭证无回单时从关联凭证取回）；review 人工复核多标签页子命令；API 求值超时保护；同步主项目批次14 能力入包——源单附件停滞熔断（DL_IDLE/DL_TOTAL）、跨 worker 共享下载缓存 _cache_src、merge/archive-check 子命令、gl 容器+收票单无发票降级为已下载+备注；含 0.0.1 全部能力（bundled PP-OCRv6 small、docno 命名、审批流、sim 发票纯 API、AVT 发票、会话重登+保活、凭证头 sidecar、收入合同检查、联动开关、六列清单、全量对账+部分下载态、56 列动态映射、xls/xlrd、红字发票、归档影像入口）；环境向导 setup_wizard.py（交互/--auto/--host/--creds/--gpu-*，四步配置+自动 selfcheck）；GPU medium 管道建议内置向导与文档
 note: 0.0.2 保留为上一发布快照，后续分发以 0.0.3 为准
