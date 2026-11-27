@@ -1,0 +1,48 @@
+# ===== 凭据与会话数据（严禁提交）=====
+# 保留“放凭据到这里.txt”，忽略所有凭据数据文件
+教程文件/账号密码.*
+教程文件/*.xls
+教程文件/*.xlsx
+教程文件/*.csv
+账号密码.*
+*账号密码*
+net_log*.jsonl
+# 本地私有配置（含内网系统地址，严禁提交）
+本地配置.ini
+**/state.json
+
+# ===== 运行产物 / 浏览器 profile =====
+output/
+app/profile/
+app/profile_*/
+logs/
+*.log
+*.tmp
+*.part
+~$*
+
+# ===== Python 缓存 =====
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# ===== 工具/IDE/OS =====
+.v2c/
+.video_agent/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# ===== 开源发布补充 =====
+.venv/
+venv/
+*.egg-info/
+_cache_src/
+归档影像核对.json
+_归档影像补件/
+凭据模板.csv.local
+*.creds

@@ -1,0 +1,14 @@
+# 主运行环境（Python 3.11 推荐）
+# 安装后还需：python -m playwright install chromium
+playwright>=1.50,<2
+pandas>=2.0,<2.3
+openpyxl>=3.0.10,<4
+requests>=2.31,<3
+
+# 本地 OCR（CPU 兜底；GPU medium 使用独立外部环境，可选，见 README）
+rapidocr_onnxruntime>=1.4.4,<2
+onnxruntime>=1.18,<2
+pillow>=10,<12
+pymupdf>=1.24,<2
+numpy>=1.24,<2
+xlrd>=2.0.1          # .xls 老格式（合同检查 parse_xlsx 兜底）

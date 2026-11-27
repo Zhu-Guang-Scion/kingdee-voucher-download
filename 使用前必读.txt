@@ -1,0 +1,97 @@
+金蝶云财务共享中心凭证附件下载工具  分发版 0.0.3
+================================================
+
+【重要：本分发版不包含任何账号密码与内网系统地址】
+
+0. 运行前必须自查（本机 agent 必做）
+   新手推荐：python setup_wizard.py（交互式完成 系统地址/凭据/OCR 管道 配置并自动运行自查）；
+   agent 无人值守：python setup_wizard.py --auto
+   python selfcheck.py
+   - 必须全部 [PASS]、结论「环境可用 ✓」后才可开始下载；
+   - 「CPU OCR 冒烟」强制使用随包 PP-OCRv6 small 权重，不依赖 GPU；
+     无 GPU 机器可正常使用，只是 OCR 稍慢；
+   - 没有 GPU 时建议 --workers 1 或 2，避免 CPU 争用。
+
+1. 系统地址配置（二选一；内网域名向系统管理员索取）
+   方式 A（环境变量，推荐）
+     会话内临时生效：  set KINGDEE_BASE_HOST=https://<内网系统域名>
+     Windows 持久生效：setx KINGDEE_BASE_HOST "https://<内网系统域名>"  （重开终端生效）
+   方式 B（本地配置文件）
+     把 本地配置模板.ini 复制为 本地配置.ini（放工具包根目录），填写 base_host：
+       [kingdee]
+       base_host = https://<内网系统域名>
+     注意：本地配置.ini 含内网地址，勿提交 git、勿外传（.gitignore 已排除）。
+
+2. 账号来源
+   请向审计项目负责人 / 系统管理员取得你本人有权使用的金蝶云苍穹账号。
+   不要使用他人账号，不要把账号密码写进脚本、日志、文档或聊天记录。
+
+3. 填写凭据（二选一）
+   方式 A（默认路径）
+     在 教程文件 目录下创建 账号密码.xls（或 .xlsx/.csv）：
+       A1 = 账号    A2 = 密码
+     也可使用带「账号」「密码」标签的两列格式。
+
+   方式 B（指定路径，推荐）
+     把 凭据模板.csv 复制到仓库外或安全目录，填写后运行：
+       python -m app.cli download 任务.xlsx output/批次 --creds D:\安全目录\账号密码.csv
+
+4. 运行前
+   - 先登录内网 VPN（EasyConnect 类，地址由管理员提供），由使用者提前登录；
+   - 运行 python -m app.cli check，必须看到「自检通过」；
+   - 运行 python -m app.cli validate 任务.xlsx 做离线预检。
+
+5. 输入模板
+   - Sheet1「任务参数」：「是否下载审批流」默认否；填「是」或命令行 --approval 可开启。
+   - 默认抽凭期间 2026-01-01 至 2026-12-31（可直接改）。
+   - Sheet2 为 A 列「所属科目和审计程序」（决定输出分类目录）+ `公司`、`凭证编号`（必填）
+     + D「总账日期」（选填，YYYY-MM-DD）+ E「发生额」（选填）+ F「说明」（选填，兼作凭证说明）
+     ——D~F 三列序时账口径，随下载写入 凭证头数据.json，收入合同检查会自动取用；
+     凭证编号为 13~14 位数字（C 列表头红色突出），各列均请保持文本格式。
+   - 旧模板的 42 列序时账仍兼容读取（按表头名识别）；缺 A 列时统一归入「凭证抽查」目录。
+   - 「下载后联动收入合同检查」默认否；填「是」并填联动合同路径，下载完成后会自动对本批次做收入合同检查（底稿在 本批次/合同检查/ 下）。
+   - 任务完成后输入模板**默认保留所填明细**（序时账/说明列不丢，方便补填重跑）；
+     需要清空时显式加 --reset-template（明细清空、日期恢复默认）。
+
+6. OCR 权重
+   - 本分发版自带 models/onnx_v6/ 的 PP-OCRv6 small 权重（约 30MB），新机器开箱即用。
+   - 查看当前级别：python -m app.ocr --info
+     （gpu-medium / bundled / external / builtin）。
+   - 权重缺失或损坏：python -m app.ocr --download-models（--force 重下）。
+   - 本机有 GPU 环境时建议配置 gpu-medium 管道（CUDA + PP-OCRv6 medium，常驻子进程）：
+     GPU 已配置（文件在位），首次 OCR 时验证，失败自动回退 CPU；
+     速度参考值：GPU medium 预热后 0.52s/页，bundled CPU small 1.23s/页。
+
+7. 运行
+   # 默认 voucher（按凭证号）
+   python -m app.cli download 任务.xlsx output/批次
+
+   # docno（按真实业务单据号，推荐）
+   python -m app.cli download 任务.xlsx output/批次 --naming docno
+
+   # 需要审批流（Sheet1=是 亦可；命令行优先）
+   python -m app.cli download 任务.xlsx output/批次 --naming docno --approval
+
+7a. 批次异常处置（复跑后合并 / 归档影像核对补件 / 人工复核）
+   python -m app.cli merge output/主批次 output/复跑批次      # 只增不改合并
+   python -m app.cli archive-check output/批次 --download-missing  # 归档树核对+补件
+   python -m app.cli review output/批次                       # 人工复核：待核查凭证
+                                                              # 开成同一浏览器多标签页（有头，
+   python -m app.cli review output/批次 --status 部分下载      # 保持打开到终端按回车）；
+                                                              # 可按状态/凭证号/公司筛选
+
+7b. 收入合同检查及真实性测试
+   # 生成「收入合同检查」输入模板（合同检查功能项目区/ 下也有现成的）
+   python -m app.cli contract-template
+
+   # 对已下载批次做收入合同检查（消费合同 PDF + 已下载凭证附件）
+   python -m app.cli contract-check 收入合同检查任务模板.xlsx --out output
+
+   详细说明见 README.md 第 4b 节与 skill/README.md。
+
+8. 安全
+   - 账号密码文件、output/ 附件、net_log*.jsonl 均不得提交 Git、外传或上传网盘；
+   - 本工具 .gitignore 已排除这些内容，请勿手动取消忽略；
+   - 使用本工具前请确认已获得内部审计授权。
+
+详细说明见 README.md 与 skill/README.md。
